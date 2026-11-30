@@ -1,4 +1,4 @@
-
+import sys
 import os
 import io
 import json
@@ -71,12 +71,7 @@ VALIDATOR_SCRIPT = os.path.join(
     "predict_validator.py"
 )
 
-VALIDATOR_PYTHON = os.path.join(
-    BASE_DIR,
-    ".venv_validator",
-    "Scripts",
-    "python.exe"
-)
+VALIDATOR_PYTHON = sys.executable
 
 
 # =========================================================
