@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Brain Tumour Detection | AI Healthcare</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <header class="navbar">
+
+        <div class="logo">
+            <span class="logo-icon">✚</span>
+            <span>NeuroScan AI</span>
+        </div>
+
+        <div class="nav-label">
+            AI-Powered MRI Analysis
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+        <!-- INTRODUCTION -->
+        <section class="hero">
+
+            <div class="hero-tag">
+                ARTIFICIAL INTELLIGENCE IN HEALTHCARE
+            </div>
+
+            <h1>
+                Brain Tumour Detection<br>
+                <span>Using Deep Learning</span>
+            </h1>
+
+            <p>
+                Upload a brain MRI image and let our trained
+                Convolutional Neural Network analyse the image
+                and predict its classification.
+            </p>
+
+        </section>
+
+
+        <!-- UPLOAD SECTION -->
+        <section class="main-card">
+
+            <div class="section-heading">
+                <h2>MRI Image Analysis</h2>
+                <p>Upload an MRI scan to begin the analysis.</p>
+            </div>
+
+
+            <form method="POST"
+                  action="/"
+                  enctype="multipart/form-data"
+                  id="uploadForm">
+
+                <!-- IMAGE UPLOAD AREA -->
+                <div class="upload-area" id="uploadArea">
+
+                    <div class="upload-icon">↑</div>
+
+                    <h3>Upload Brain MRI Image</h3>
+
+                    <p>
+                        Drag and drop your image here or
+                        browse your computer.
+                    </p>
+
+                    <input
+                        type="file"
+                        name="mri_image"
+                        id="mriInput"
+                        accept=".jpg,.jpeg,.png,.webp"
+                        hidden
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="browse-btn"
+                        id="browseBtn">
+                        Browse Files
+                    </button>
+
+                    <p class="file-info">
+                        Supported formats: JPG, JPEG, PNG, WEBP
+                        <br>
+                        Maximum file size: 10 MB
+                    </p>
+
+                </div>
+
+
+                <!-- IMAGE PREVIEW -->
+                <div class="preview-section" id="previewSection">
+
+                    <h3>Selected MRI Image</h3>
+
+                    <img
+                        id="imagePreview"
+                        src=""
+                        alt="Uploaded MRI preview"
+                    >
+
+                    <p id="fileName"></p>
+
+                </div>
+
+
+                <!-- ACTION BUTTONS -->
+                <div class="button-group">
+
+                    <button
+                        type="submit"
+                        class="predict-btn"
+                        id="predictBtn">
+                        Analyse MRI Image
+                    </button>
+
+                    <button
+                        type="button"
+                        class="reset-btn"
+                        id="resetBtn">
+                        Clear
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <!-- UPLOAD ERROR -->
+            {% if error %}
+
+            <div class="error-message">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- PREDICTION RESULTS -->
+        {% if result %}
+
+        <section class="result-card" id="resultSection">
+
+            <div class="result-heading">
+
+                <span class="result-icon">✓</span>
+
+                <div>
+                    <h2>Analysis Completed</h2>
+                    <p>Model prediction results</p>
+                </div>
+
+            </div>
+
+
+            <!-- UPLOADED MRI IMAGE -->
+            {% if image_data %}
+
+            <div class="preview-section" style="display:block;">
+
+                <h3>Analysed MRI Image</h3>
+
+                <img
+                    src="{{ image_data }}"
+                    alt="Analysed MRI Image"
+                >
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- PREDICTED CATEGORY -->
+            <div class="prediction-box">
+
+                <p class="result-label">
+                    PREDICTED CATEGORY
+                </p>
+
+                <h2>{{ result.display_name }}</h2>
+
+                <div class="confidence-value">
+                    {{ "%.2f"|format(result.confidence) }}%
+                </div>
+
+                <p>Model prediction probability</p>
+
+            </div>
+
+
+            <!-- CLASS-WISE PROBABILITIES -->
+            <div class="probability-section">
+
+                <h3>Class-wise Prediction Scores</h3>
+
+                {% for class_name, probability
+                   in result.probabilities.items() %}
+
+                <div class="probability-item">
+
+                    <div class="probability-label">
+
+                        <span>
+
+                            {% if class_name == "notumor" %}
+                                No Tumour
+                            {% else %}
+                                {{ class_name|capitalize }}
+                            {% endif %}
+
+                        </span>
+
+                        <span>
+                            {{ "%.2f"|format(probability) }}%
+                        </span>
+
+                    </div>
+
+                    <div class="progress-track">
+
+                        <div
+                            class="progress-fill"
+                            style="width: {{ probability }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- RESULT NOTE -->
+            <div class="result-note">
+
+                These values represent the CNN model's
+                prediction probabilities. They are not
+                measures of medical certainty.
+
+            </div>
+
+
+            <!-- PDF DOWNLOAD BUTTON -->
+            {% if report_id %}
+
+            <div class="button-group">
+
+                <a
+                    href="{{ url_for('download_report', report_id=report_id) }}"
+                    class="predict-btn"
+                    style="
+                        display: block;
+                        text-align: center;
+                        text-decoration: none;
+                        margin-top: 20px;
+                    "
+                >
+                    Download PDF Analysis Report
+                </a>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- PDF GENERATION ERROR -->
+            {% if report_error %}
+
+            <div class="error-message">
+                {{ report_error }}
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- MEDICAL DISCLAIMER -->
+        <section class="disclaimer">
+
+            <h3>Important Medical Disclaimer</h3>
+
+            <p>
+                This application is an experimental educational
+                AI prototype developed for brain MRI image
+                classification. Its predictions are not a
+                medical diagnosis and must not be used for
+                clinical decisions. Always consult a qualified
+                medical professional for interpretation of
+                MRI scans.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <p>
+            Brain Tumour Detection System |
+            Powered by Convolutional Neural Networks
+        </p>
+
+        <p>
+            Academic AI Healthcare Project
+        </p>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
+
